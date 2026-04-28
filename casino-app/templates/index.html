@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino Royale</title>
+    <style>
+        :root {
+            --bg: #081321;
+            --panel: #0f2034;
+            --card: #132a43;
+            --line: #295277;
+            --text: #eaf4ff;
+            --muted: #9dc3e6;
+            --mint: #92f8c2;
+            --teal: #2ac6c7;
+            --danger: #ff7f96;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background: radial-gradient(1200px 600px at top right, #112a49 0%, var(--bg) 60%);
+        }
+
+        .main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header, .section {
+            background: rgba(15, 32, 52, 0.92);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 8px;
+        }
+
+        h1 { font-size: 1.7rem; }
+        h2 { font-size: 1.15rem; }
+        h3 { font-size: 1rem; }
+
+        .muted { color: var(--muted); }
+        .wallet { color: var(--mint); font-weight: 700; }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .field label {
+            font-size: 0.84rem;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        button {
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: var(--teal); color: #032125; }
+        .btn-alt { background: var(--mint); color: #042217; }
+        .btn-outline { background: transparent; color: var(--text); border-color: var(--line); }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .chip, .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .msg {
+            margin-top: 10px;
+            min-height: 24px;
+            font-weight: 600;
+        }
+
+        .success { color: var(--mint); }
+        .danger { color: var(--danger); }
+
+        @media (max-width: 760px) {
+            .row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="main">
+        <section class="header">
+            <h1>Casino Royale</h1>
+            <p class="muted">Play Color Dice and Blackjack.</p>
+            <p class="wallet">Wallet: <span id="walletValue">$1000</span></p>
+            <div class="actions">
+                <button class="btn-outline" id="depositBtn">Deposit +100</button>
+                <button class="btn-outline" id="withdrawBtn">Withdraw -100</button>
+                <button class="btn-outline" id="resetBtn">Reset Wallet</button>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Color Dice</h2>
+            <p class="muted">Pick a color, set your wager, and roll 3 dice.</p>
+            <div class="row">
+                <div class="field">
+                    <label for="colorPick">Color</label>
+                    <select id="colorPick">
+                        <option value="red">Red</option>
+                        <option value="blue">Blue</option>
+                        <option value="green">Green</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="colorBet">Wager</label>
+                    <input id="colorBet" type="number" min="1" value="50">
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn-primary" id="rollDiceBtn">Roll Dice</button>
+            </div>
+            <div class="cards" id="diceResult"></div>
+            <p class="msg" id="diceMessage"></p>
+        </section>
+
+        <section class="section">
+            <h2>Blackjack</h2>
+            <div class="row">
+                <div class="field">
+                    <label for="blackjackBet">Wager</label>
+                    <input id="blackjackBet" type="number" min="1" value="50">
+                </div>
+            </div>
+            <h3>Dealer (<span id="dealerTotal">0</span>)</h3>
+            <div class="cards" id="dealerCards"></div>
+            <h3>Player (<span id="playerTotal">0</span>)</h3>
+            <div class="cards" id="playerCards"></div>
+            <div class="actions">
+                <button class="btn-alt" id="dealBtn">Deal</button>
+                <button class="btn-primary" id="hitBtn" disabled>Hit</button>
+                <button class="btn-outline" id="standBtn" disabled>Stand</button>
+            </div>
+            <p class="msg" id="bjMessage"></p>
+        </section>
+    </main>
+
+    <script>
+        const colors = ["red", "blue", "green"];
+        const suits = ["♠", "♥", "♦", "♣"];
+        const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+        const walletValue = document.getElementById("walletValue");
+        const depositBtn = document.getElementById("depositBtn");
+        const withdrawBtn = document.getElementById("withdrawBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const colorPick = document.getElementById("colorPick");
+        const colorBet = document.getElementById("colorBet");
+        const rollDiceBtn = document.getElementById("rollDiceBtn");
+        const diceResult = document.getElementById("diceResult");
+        const diceMessage = document.getElementById("diceMessage");
+
+        const blackjackBet = document.getElementById("blackjackBet");
+        const dealBtn = document.getElementById("dealBtn");
+        const hitBtn = document.getElementById("hitBtn");
+        const standBtn = document.getElementById("standBtn");
+        const dealerCardsEl = document.getElementById("dealerCards");
+        const playerCardsEl = document.getElementById("playerCards");
+        const dealerTotalEl = document.getElementById("dealerTotal");
+        const playerTotalEl = document.getElementById("playerTotal");
+        const bjMessage = document.getElementById("bjMessage");
+
+        let wallet = Number(localStorage.getItem("casino_wallet") || 1000);
+        let dealerCards = [];
+        let playerCards = [];
+        let gameActive = false;
+
+        function persistWallet() {
+            localStorage.setItem("casino_wallet", String(wallet));
+            walletValue.textContent = `$${wallet}`;
+        }
+
+        function applyWalletChange(amount) {
+            wallet = Math.max(0, wallet + amount);
+            persistWallet();
+        }
+
+        function showMessage(el, text, isGood) {
+            el.textContent = text;
+            el.className = `msg ${isGood ? "success" : "danger"}`;
+        }
+
+        function clearMessage(el) {
+            el.textContent = "";
+            el.className = "msg";
+        }
+
+        function cardValue(rank) {
+            if (rank === "A") return 11;
+            if (["K", "Q", "J"].includes(rank)) return 10;
+            return Number(rank);
+        }
+
+        function handTotal(cards) {
+            let total = cards.reduce((sum, c) => sum + cardValue(c.rank), 0);
+            let aces = cards.filter(c => c.rank === "A").length;
+            while (total > 21 && aces > 0) {
+                total -= 10;
+                aces -= 1;
+            }
+            return total;
+        }
+
+        function drawCard() {
+            const rank = ranks[Math.floor(Math.random() * ranks.length)];
+            const suit = suits[Math.floor(Math.random() * suits.length)];
+            return { rank, suit };
+        }
+
+        function renderCards(target, cards) {
+            target.innerHTML = "";
+            cards.forEach(card => {
+                const el = document.createElement("div");
+                el.className = "card";
+                el.textContent = `${card.rank}${card.suit}`;
+                target.appendChild(el);
+            });
+        }
+
+        depositBtn.addEventListener("click", () => applyWalletChange(100));
+        withdrawBtn.addEventListener("click", () => applyWalletChange(-100));
+        resetBtn.addEventListener("click", () => {
+            wallet = 1000;
+            persistWallet();
+            clearMessage(diceMessage);
+            clearMessage(bjMessage);
+        });
+
+        rollDiceBtn.addEventListener("click", () => {
+            clearMessage(diceMessage);
+            const wager = Number(colorBet.value || 0);
+            const picked = colorPick.value;
+            if (wager <= 0 || wager > wallet) {
+                showMessage(diceMessage, "Invalid wager or insufficient wallet.", false);
+                return;
+            }
+
+            const rolls = Array.from({ length: 3 }, () => colors[Math.floor(Math.random() * colors.length)]);
+            diceResult.innerHTML = "";
+            rolls.forEach(color => {
+                const chip = document.createElement("div");
+                chip.className = "chip";
+                chip.textContent = color.toUpperCase();
+                chip.style.borderColor = color;
+                chip.style.color = color;
+                diceResult.appendChild(chip);
+            });
+
+            const matches = rolls.filter(c => c === picked).length;
+            const payout = matches * wager;
+            applyWalletChange(-wager + payout);
+
+            if (matches > 0) {
+                showMessage(diceMessage, `You matched ${matches}. Net ${payout - wager >= 0 ? "+" : ""}$${payout - wager}.`, true);
+            } else {
+                showMessage(diceMessage, `No match. You lost $${wager}.`, false);
+            }
+        });
+
+        function endBlackjack(wager, message, isWin, isPush) {
+            if (isPush) {
+                showMessage(bjMessage, message, true);
+            } else if (isWin) {
+                applyWalletChange(wager);
+                showMessage(bjMessage, message, true);
+            } else {
+                applyWalletChange(-wager);
+                showMessage(bjMessage, message, false);
+            }
+            gameActive = false;
+            hitBtn.disabled = true;
+            standBtn.disabled = true;
+            dealBtn.disabled = false;
+        }
+
+        dealBtn.addEventListener("click", () => {
+            clearMessage(bjMessage);
+            const wager = Number(blackjackBet.value || 0);
+            if (wager <= 0 || wager > wallet) {
+                showMessage(bjMessage, "Invalid wager or insufficient wallet.", false);
+                return;
+            }
+
+            dealerCards = [drawCard(), drawCard()];
+            playerCards = [drawCard(), drawCard()];
+            gameActive = true;
+
+            renderCards(dealerCardsEl, dealerCards);
+            renderCards(playerCardsEl, playerCards);
+            dealerTotalEl.textContent = String(handTotal(dealerCards));
+            playerTotalEl.textContent = String(handTotal(playerCards));
+
+            hitBtn.disabled = false;
+            standBtn.disabled = false;
+            dealBtn.disabled = true;
+        });
+
+        hitBtn.addEventListener("click", () => {
+            if (!gameActive) return;
+            const wager = Number(blackjackBet.value || 0);
+            playerCards.push(drawCard());
+            renderCards(playerCardsEl, playerCards);
+            const playerTotal = handTotal(playerCards);
+            playerTotalEl.textContent = String(playerTotal);
+
+            if (playerTotal > 21) {
+                endBlackjack(wager, "Bust! Dealer wins.", false, false);
+            }
+        });
+
+        standBtn.addEventListener("click", () => {
+            if (!gameActive) return;
+            const wager = Number(blackjackBet.value || 0);
+            while (handTotal(dealerCards) < 17) {
+                dealerCards.push(drawCard());
+            }
+
+            renderCards(dealerCardsEl, dealerCards);
+            const dealerTotal = handTotal(dealerCards);
+            const playerTotal = handTotal(playerCards);
+            dealerTotalEl.textContent = String(dealerTotal);
+            playerTotalEl.textContent = String(playerTotal);
+
+            if (dealerTotal > 21 || playerTotal > dealerTotal) {
+                endBlackjack(wager, "Player wins!", true, false);
+            } else if (dealerTotal === playerTotal) {
+                endBlackjack(wager, "Push. No wallet change.", false, true);
+            } else {
+                endBlackjack(wager, "Dealer wins.", false, false);
+            }
+        });
+
+        persistWallet();
+    </script>
+</body>
+</html>
