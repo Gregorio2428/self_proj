@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Prediction Dashboard</title>
+    <style>
+        :root {
+            --pale-ice-blue: #E7F2F7;
+            --dark-navy: #0A2E4A;
+            --teal-blue: #19748A;
+            --mint-green: #A6F5C0;
+            --light-cyan: #B8FAFF;
+            --black: #000000;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            background: var(--pale-ice-blue);
+            color: var(--dark-navy);
+        }
+
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .topbar {
+            background: var(--card-bg);
+            border: 1px solid rgba(10, 46, 74, 0.15);
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .title-wrap h1 {
+            margin: 0;
+            font-size: 1.55rem;
+        }
+
+        .title-wrap p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+            color: #4e7085;
+        }
+
+        .badge {
+            background: var(--mint-green);
+            border: 1px solid var(--teal-blue);
+            color: var(--dark-navy);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(10, 46, 74, 0.12);
+            border-radius: 14px;
+            padding: 15px;
+            box-shadow: 0 10px 22px rgba(10, 46, 74, 0.08);
+        }
+
+        .section-title {
+            margin: 0 0 10px;
+            font-size: 1.06rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.86rem;
+            color: #3f6479;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select {
+            padding: 10px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(10, 46, 74, 0.2);
+            background: #ffffff;
+            color: var(--black);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field input:hover,
+        .field select:hover {
+            border-color: var(--teal-blue);
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--teal-blue);
+            box-shadow: 0 0 0 3px rgba(25, 116, 138, 0.2);
+        }
+
+        .btn-row {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border-radius: 10px;
+            border: 1px solid transparent;
+            padding: 10px 15px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--teal-blue);
+            color: #ecfdff;
+        }
+
+        .btn-primary:hover {
+            background: #16677b;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(25, 116, 138, 0.28);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border-color: rgba(10, 46, 74, 0.35);
+            color: var(--dark-navy);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(184, 250, 255, 0.24);
+            border-color: var(--teal-blue);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-panel {
+            background: linear-gradient(145deg, var(--dark-navy), #103f65);
+            border: 1px solid rgba(184, 250, 255, 0.42);
+            color: #f0fbff;
+        }
+
+        .result-panel .section-title { color: var(--light-cyan); }
+
+        .result-subtitle {
+            margin: -4px 0 14px;
+            font-size: 0.86rem;
+            color: #b9d8e4;
+        }
+
+        .result-value {
+            margin: 6px 0 10px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--mint-green);
+            min-height: 1.2em;
+        }
+
+        .result-meta {
+            margin: 0;
+            font-size: 0.86rem;
+            color: #cbe5ee;
+            line-height: 1.45;
+        }
+
+        .stats-grid {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat {
+            border: 1px solid rgba(184, 250, 255, 0.55);
+            border-radius: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(2px);
+        }
+
+        .stat h3 {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #d4eff8;
+        }
+
+        .stat p {
+            margin: 6px 0 0;
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: #f1fcff;
+        }
+
+        .stat p.accent-mint { color: var(--mint-green); }
+        .stat p.accent-teal { color: var(--light-cyan); }
+
+        .analytics {
+            margin-top: 14px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .chart-card {
+            background: #fff;
+            border: 1px solid rgba(10, 46, 74, 0.12);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .chart-card h3 {
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+        }
+
+        .chart-plot {
+            width: 100%;
+            min-height: 260px;
+        }
+
+        .chart-canvas {
+            width: 100% !important;
+            height: 260px !important;
+        }
+
+        .bar-row {
+            margin-bottom: 8px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.77rem;
+            color: #507489;
+            margin-bottom: 4px;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(184, 250, 255, 0.5);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            background: var(--teal-blue);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .bar-fill.active {
+            background: linear-gradient(90deg, var(--teal-blue), var(--mint-green));
+        }
+
+        .chart-note {
+            margin: 6px 0 0;
+            font-size: 0.76rem;
+            color: #668a9f;
+        }
+
+        .error { color: #ffd6d6; }
+
+        @media (max-width: 980px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .main { padding: 12px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .topbar { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <main class="main">
+        <header class="topbar">
+            <div class="title-wrap">
+                <h1>Salary Prediction Dashboard</h1>
+                <p>Interactive pay estimate for hiring and career planning.</p>
+            </div>
+            <span class="badge">Model Ready</span>
+        </header>
+
+        <section class="content-grid">
+            <div class="card">
+                <h2 class="section-title">Candidate Profile</h2>
+                <form id="predictionForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="job_title">Job Title</label>
+                            <select id="job_title" name="job_title" required>
+                                <option value="">Select a role</option>
+                                <option>Data Scientist</option>
+                                <option>Machine Learning Engineer</option>
+                                <option>Software Engineer</option>
+                                <option>Backend Developer</option>
+                                <option>Frontend Developer</option>
+                                <option>DevOps Engineer</option>
+                                <option>Business Analyst</option>
+                                <option>Product Manager</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="education_level">Education Level</label>
+                            <select id="education_level" name="education_level" required>
+                                <option value="">Select education</option>
+                                <option>High School</option>
+                                <option>Associate</option>
+                                <option>Bachelor</option>
+                                <option>Master</option>
+                                <option>PhD</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="industry">Industry</label>
+                            <select id="industry" name="industry" required>
+                                <option value="">Select industry</option>
+                                <option>Technology</option>
+                                <option>Finance</option>
+                                <option>Healthcare</option>
+                                <option>Education</option>
+                                <option>Retail</option>
+                                <option>Manufacturing</option>
+                                <option>Consulting</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="company_size">Company Size</label>
+                            <select id="company_size" name="company_size" required>
+                                <option value="">Select company size</option>
+                                <option>Startup (1-50)</option>
+                                <option>Small (51-200)</option>
+                                <option>Medium (201-1000)</option>
+                                <option>Large (1001-5000)</option>
+                                <option>Enterprise (5000+)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="experience_years">Experience (Years)</label>
+                            <input id="experience_years" name="experience_years" type="number" min="0" step="0.5" placeholder="e.g. 5" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="skills_count">Number of Relevant Skills</label>
+                            <input id="skills_count" name="skills_count" type="number" min="0" step="1" placeholder="e.g. 12" required>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-primary" type="submit" id="predictButton">Predict Salary</button>
+                        <button class="btn btn-secondary" type="reset" id="clearButton">Clear Form</button>
+                    </div>
+                </form>
+
+            </div>
+
+            <aside class="card result-panel" aria-live="polite">
+                <h2 class="section-title">Prediction Result</h2>
+                <p class="result-subtitle">Estimated annual salary based on selected profile.</p>
+                <p class="result-value" id="resultValue">--</p>
+                <p class="result-meta" id="resultMeta">
+                    Fill in all fields and click predict to view the expected salary range.
+                </p>
+                <div class="stats-grid">
+                    <article class="stat">
+                        <h3>Skill Multiplier</h3>
+                        <p id="skill-insight" class="accent-mint">Awaiting calculation...</p>
+                    </article>
+                    <article class="stat">
+                        <h3>Highest Paying Sector</h3>
+                        <p id="industry-insight" class="accent-teal">Awaiting calculation...</p>
+                    </article>
+                    <article class="stat">
+                        <h3>Data Integrity</h3>
+                        <p>Trained on massive dataset | Engineered by Greg</p>
+                    </article>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card analytics">
+            <h2 class="section-title">Candidate Profile Comparison</h2>
+            <div class="analytics-grid" id="analyticsGrid">
+                <article class="chart-card">
+                    <h3>Future Trajectory</h3>
+                    <canvas id="futureTrajectoryChart" class="chart-canvas"></canvas>
+                    <p class="chart-note">Salary changes when only experience years vary from 1 to 15.</p>
+                </article>
+                <article class="chart-card">
+                    <h3>Skills Impact</h3>
+                    <canvas id="skillsImpactChart" class="chart-canvas"></canvas>
+                    <p class="chart-note">Salary changes when only skills count varies from 1 to 10.</p>
+                </article>
+                <article class="chart-card">
+                    <h3>Industry Comparison</h3>
+                    <canvas id="industryComparisonChart" class="chart-canvas"></canvas>
+                    <p class="chart-note">Salary comparison across standard industries for this profile.</p>
+                </article>
+                <article class="chart-card">
+                    <h3>Education Premium</h3>
+                    <canvas id="educationPremiumChart" class="chart-canvas"></canvas>
+                    <p class="chart-note">Salary comparison by education level for the same profile.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("predictionForm");
+        const resultValue = document.getElementById("resultValue");
+        const resultMeta = document.getElementById("resultMeta");
+        const predictButton = document.getElementById("predictButton");
+        const clearButton = document.getElementById("clearButton");
+        const skillInsight = document.getElementById("skill-insight");
+        const industryInsight = document.getElementById("industry-insight");
+        const loadingButtonHtml = `
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+                <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="4"></circle>
+                    <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+                Calculating...
+            </span>
+        `;
+
+        const futureTrajectoryCtx = document.getElementById("futureTrajectoryChart").getContext("2d");
+        const skillsImpactCtx = document.getElementById("skillsImpactChart").getContext("2d");
+        const industryComparisonCtx = document.getElementById("industryComparisonChart").getContext("2d");
+        const educationPremiumCtx = document.getElementById("educationPremiumChart").getContext("2d");
+
+        let futureTrajectoryChart = null;
+        let skillsImpactChart = null;
+        let industryComparisonChart = null;
+        let educationPremiumChart = null;
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: "USD",
+                maximumFractionDigits: 0
+            }).format(value || 0);
+        }
+
+        function destroyCharts() {
+            if (futureTrajectoryChart) {
+                futureTrajectoryChart.destroy();
+                futureTrajectoryChart = null;
+            }
+            if (skillsImpactChart) {
+                skillsImpactChart.destroy();
+                skillsImpactChart = null;
+            }
+            if (industryComparisonChart) {
+                industryComparisonChart.destroy();
+                industryComparisonChart = null;
+            }
+            if (educationPremiumChart) {
+                educationPremiumChart.destroy();
+                educationPremiumChart = null;
+            }
+        }
+
+        function baseChartOptions() {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: "#0A2E4A" }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => `${context.dataset.label}: ${formatCurrency(context.parsed.y)}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "#0A2E4A" },
+                        grid: { color: "rgba(10, 46, 74, 0.12)" }
+                    },
+                    y: {
+                        ticks: {
+                            color: "#0A2E4A",
+                            callback: (value) => formatCurrency(value)
+                        },
+                        grid: { color: "rgba(10, 46, 74, 0.12)" }
+                    }
+                }
+            };
+        }
+
+        function renderCharts(charts) {
+            destroyCharts();
+
+            futureTrajectoryChart = new Chart(futureTrajectoryCtx, {
+                type: "line",
+                data: {
+                    labels: charts.future_trajectory.labels,
+                    datasets: [{
+                        label: "Predicted Salary",
+                        data: charts.future_trajectory.values,
+                        borderColor: "#19748A",
+                        backgroundColor: "rgba(166, 245, 192, 0.30)",
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: "#19748A",
+                        pointBorderColor: "#0A2E4A"
+                    }]
+                },
+                options: baseChartOptions()
+            });
+
+            skillsImpactChart = new Chart(skillsImpactCtx, {
+                type: "line",
+                data: {
+                    labels: charts.skills_impact.labels,
+                    datasets: [{
+                        label: "Predicted Salary",
+                        data: charts.skills_impact.values,
+                        borderColor: "#A6F5C0",
+                        backgroundColor: "rgba(25, 116, 138, 0.20)",
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: "#A6F5C0",
+                        pointBorderColor: "#0A2E4A"
+                    }]
+                },
+                options: baseChartOptions()
+            });
+
+            const industryOptions = baseChartOptions();
+            industryOptions.plugins.legend.display = false;
+            industryOptions.plugins.tooltip.callbacks.label = (context) => formatCurrency(context.parsed.y);
+            industryComparisonChart = new Chart(industryComparisonCtx, {
+                type: "bar",
+                data: {
+                    labels: charts.industry_comparison.labels,
+                    datasets: [{
+                        label: "Predicted Salary",
+                        data: charts.industry_comparison.values,
+                        backgroundColor: ["#19748A", "#A6F5C0", "#19748A", "#A6F5C0", "#19748A"],
+                        borderColor: "#0A2E4A",
+                        borderWidth: 1.1
+                    }]
+                },
+                options: industryOptions
+            });
+
+            const educationOptions = baseChartOptions();
+            educationOptions.plugins.legend.display = false;
+            educationOptions.plugins.tooltip.callbacks.label = (context) => formatCurrency(context.parsed.y);
+            educationPremiumChart = new Chart(educationPremiumCtx, {
+                type: "bar",
+                data: {
+                    labels: ["High School", "Bachelor", "Master", "PhD"],
+                    datasets: [{
+                        label: "Predicted Salary",
+                        data: charts.education_premium.values,
+                        backgroundColor: ["#19748A", "#A6F5C0", "#19748A", "#A6F5C0"],
+                        borderColor: "#0A2E4A",
+                        borderWidth: 1.1
+                    }]
+                },
+                options: educationOptions
+            });
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            predictButton.disabled = true;
+            predictButton.style.opacity = "0.75";
+            predictButton.innerHTML = loadingButtonHtml;
+            resultValue.classList.remove("error");
+            resultValue.textContent = "Processing...";
+            resultMeta.textContent = "Your request is being evaluated by the model.";
+
+            const formData = new FormData(form);
+            const payload = Object.fromEntries(formData.entries());
+            payload.experience_years = Number(payload.experience_years);
+            payload.skills_count = Number(payload.skills_count);
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || "Unable to generate prediction.");
+                }
+
+                resultValue.textContent = data.prediction;
+                resultMeta.textContent = "Prediction generated successfully based on the provided profile.";
+                skillInsight.textContent = data.skill_value || "Awaiting calculation...";
+                industryInsight.textContent = data.top_industry || "Awaiting calculation...";
+                if (data.charts && data.education_data) {
+                    renderCharts({
+                        ...data.charts,
+                        education_premium: {
+                            labels: ["High School", "Bachelor", "Master", "PhD"],
+                            values: data.education_data
+                        }
+                    });
+                }
+            } catch (error) {
+                resultValue.classList.add("error");
+                resultValue.textContent = error.message;
+                resultMeta.textContent = "Please review your inputs and try again.";
+                skillInsight.textContent = "Awaiting calculation...";
+                industryInsight.textContent = "Awaiting calculation...";
+                destroyCharts();
+            } finally {
+                predictButton.disabled = false;
+                predictButton.style.opacity = "1";
+                predictButton.textContent = "Predict Salary";
+            }
+        });
+
+        clearButton.addEventListener("click", () => {
+            resultValue.classList.remove("error");
+            resultValue.textContent = "--";
+            resultMeta.textContent = "Fill in all fields and click predict to view the expected salary range.";
+            skillInsight.textContent = "Awaiting calculation...";
+            industryInsight.textContent = "Awaiting calculation...";
+            destroyCharts();
+        });
+    </script>
+</body>
+</html>

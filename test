@@ -1,0 +1,20 @@
+import joblib
+import pandas as pd
+
+print("Waking up the model...")
+model = joblib.load('salary_model.pkl')
+
+# Let's invent a fake applicant to test the model
+fake_applicant = pd.DataFrame([{
+    'job_title': 'Data Scientist',
+    'education_level': 'Master',  # Update these strings if they differ from your CSV
+    'industry': 'Technology',
+    'company_size': 'Large',
+    'experience_years': 5,
+    'skills_count': 8
+}])
+
+print("Asking the model for a prediction...")
+predicted_salary = model.predict(fake_applicant)[0]
+
+print(f"✅ The model predicts this person should make: ${predicted_salary:,.2f}")
